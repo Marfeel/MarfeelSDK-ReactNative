@@ -17,6 +17,9 @@ end
 target 'MarfeelExample' do
   config = use_native_modules!
 
+  # MarfeelSDK-iOS is not published to the CocoaPods trunk after 2.19.1: take it from its git tag.
+  pod 'MarfeelSDK-iOS', :git => 'https://github.com/Marfeel/MarfeelSDK-iOS.git', :tag => '2.20.0'
+
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
@@ -30,5 +33,13 @@ target 'MarfeelExample' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    # Xcode 27 rejects deployment targets below 15.0, and some pods (MarfeelSDK-iOS) still declare 11.0.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+        end
+      end
+    end
   end
 end

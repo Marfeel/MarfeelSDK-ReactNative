@@ -12,9 +12,17 @@ yarn add @marfeel/react-native-sdk
 
 ### iOS
 
+The native iOS SDK is no longer published to the CocoaPods trunk (its last version there is 2.19.1). Add its git tag to the target of your app in `ios/Podfile`, so CocoaPods can install the version this package needs:
+
+```ruby
+pod 'MarfeelSDK-iOS', :git => 'https://github.com/Marfeel/MarfeelSDK-iOS.git', :tag => '2.20.0'
+```
+
 ```bash
 cd ios && pod install
 ```
+
+If your `Podfile.lock` has an earlier version, run `pod update MarfeelSDK-iOS`.
 
 ### Android
 
@@ -249,6 +257,38 @@ all). `showPolicy` is `always` or `if-not-accepted`; pair the latter with `hasCo
 A decision recorded before the device has a master id is remembered locally and replayed
 once one exists; `hasConsent` answers from that memory in the meantime. `trackConsent`
 and `getConsent` resolve `null` on failure; `hasConsent` resolves `false`.
+
+### Newsletters
+
+List the newsletters of your site, show a sample edition and subscribe the reader. The answers are the same as in the web SDK.
+
+```typescript
+import { Newsletters, NewsletterError } from '@marfeel/react-native-sdk';
+
+try {
+  // id, name, slug, description, image, brand, category, subscribersOnly, tags, schedule, timezone, state
+  const newsletters = await Newsletters.getNewsletters();
+
+  // The HTML of the latest sent edition. Show it in a WebView with JavaScript turned off
+  const html = await Newsletters.getSampleEdition(newsletters[0].id);
+
+  // Subscribe the reader. The consents are optional (10 at most)
+  const results = await Newsletters.subscribe([newsletters[0].id], 'reader@example.com', [
+    { id: 'newsletter-terms', versionId: '<placement-id>' },
+  ]);
+  // One answer for each newsletter: accepted or not_found
+} catch (error) {
+  if (error instanceof NewsletterError) {
+    console.warn(`status ${error.status}: ${error.message}`);
+  }
+}
+```
+
+- `state` is `subscribed` or `not_subscribed`. It is there only when the SDK already has the reader's Master ID: initialize with `enableCdp: true` and track a page or a screen first. The SDK does not wait for it.
+- `subscribersOnly` is display data only. `subscribe` does not check membership: for newsletters reserved to members, subscribe from your server.
+- `accepted` does not confirm that the reader is subscribed: call `getNewsletters` again.
+- Each call has a limit of 3 seconds. A failed call rejects with a `NewsletterError` that has the HTTP `status` (`400`, `403`, `404`, `429`, `503`) and a `message`. `status` is `null` for a timeout (message `timeout`), a network error, or an SDK that is not initialized.
+- Unsubscribing is not in the SDK: use the subscribe and unsubscribe API from your server.
 
 ### Experiences and experiments
 

@@ -73,6 +73,9 @@ export const NativeModules = {
     cdpGetMeter: vi.fn().mockResolvedValue(null),
     cdpListMeters: vi.fn().mockResolvedValue('[]'),
     cdpIncrementMeter: vi.fn().mockResolvedValue(null),
+    newslettersGetNewsletters: vi.fn().mockResolvedValue('[]'),
+    newslettersGetSampleEdition: vi.fn().mockResolvedValue(''),
+    newslettersSubscribe: vi.fn().mockResolvedValue('[]'),
   },
 };
 

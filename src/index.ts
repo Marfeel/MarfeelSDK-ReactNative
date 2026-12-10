@@ -3,6 +3,7 @@ export { MultimediaTracking } from './MultimediaTracking';
 export { Experiences } from './Experiences';
 export { Cdp } from './Cdp';
 export { Recirculation } from './Recirculation';
+export { Newsletters, NewsletterError } from './Newsletters';
 export { CompassScrollView } from './components/CompassScrollView';
 export {
   UserType,
@@ -41,4 +42,9 @@ export type {
   CdpConsentRecordResponse,
   MeterState,
   MeterWindow,
+  Newsletter,
+  NewsletterState,
+  NewsletterConsent,
+  NewsletterSubscribeResult,
+  NewsletterSubscribeStatus,
 } from './types';

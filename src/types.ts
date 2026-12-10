@@ -286,3 +286,41 @@ export interface FetchExperiencesOptions {
   resolve?: boolean;
   url?: string;
 }
+
+export type NewsletterState = 'subscribed' | 'not_subscribed';
+
+/** A newsletter that the site lists on its subscription page. */
+export interface Newsletter {
+  id: string;
+  name: string;
+  slug: string | null;
+  description: string | null;
+  image: string | null;
+  tags: string[];
+  /** The schedule as stored. The hour and minute of each slot are in `timezone`. */
+  schedule: Record<string, unknown> | null;
+  /** IANA zone of the schedule. */
+  timezone: string | null;
+  brand: string | null;
+  category: string | null;
+  /** Display data only: Marfeel does not restrict who subscribes. */
+  subscribersOnly: boolean;
+  /** `null` when the SDK has no master id for the reader yet. */
+  state: NewsletterState | null;
+}
+
+/** A publisher consent that the reader accepted with the subscription. */
+export interface NewsletterConsent {
+  /** The Consent ID (lookup key). */
+  id: string;
+  /** The placement that the reader saw. */
+  versionId: string | number;
+}
+
+export type NewsletterSubscribeStatus = 'accepted' | 'not_found';
+
+/** `accepted` does not confirm that the reader is subscribed: call `getNewsletters` again. */
+export interface NewsletterSubscribeResult {
+  id: string;
+  status: NewsletterSubscribeStatus;
+}

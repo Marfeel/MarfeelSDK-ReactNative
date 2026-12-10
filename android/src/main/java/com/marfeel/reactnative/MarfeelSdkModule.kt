@@ -30,6 +30,10 @@ import com.marfeel.compass.experiences.model.Experience
 import com.marfeel.compass.experiences.model.ExperienceFamily
 import com.marfeel.compass.experiences.model.ExperienceType
 import com.marfeel.compass.experiences.model.RecirculationLink
+import com.marfeel.compass.newsletter.Newsletters
+import com.marfeel.compass.newsletter.model.Newsletter
+import com.marfeel.compass.newsletter.model.NewsletterConsent
+import com.marfeel.compass.newsletter.model.NewsletterException
 import com.marfeel.compass.tracker.CompassTracking
 import com.marfeel.compass.tracker.multimedia.MultimediaTracking
 import android.os.Handler
@@ -751,6 +755,71 @@ class MarfeelSdkModule(private val reactContext: ReactApplicationContext) :
             }
         }
     }
+
+    // endregion
+
+    // region Newsletters
+
+    @ReactMethod
+    fun newslettersGetNewsletters(promise: Promise) = newsletterCall(promise) {
+        val arr = JSONArray()
+        Newsletters.getInstance().getNewsletters().forEach { arr.put(newsletterToJson(it)) }
+        arr.toString()
+    }
+
+    @ReactMethod
+    fun newslettersGetSampleEdition(id: String, promise: Promise) = newsletterCall(promise) {
+        Newsletters.getInstance().getSampleEdition(id)
+    }
+
+    @ReactMethod
+    fun newslettersSubscribe(newsletterIds: ReadableArray, email: String, consents: ReadableArray, promise: Promise) {
+        val ids = (0 until newsletterIds.size()).mapNotNull { if (newsletterIds.isNull(it)) null else newsletterIds.getString(it) }
+        val accepted = (0 until consents.size()).mapNotNull { index ->
+            val consent = if (consents.isNull(index)) null else consents.getMap(index)
+            val id = consent?.getString("id") ?: return@mapNotNull null
+            val versionId = consent.getString("versionId") ?: return@mapNotNull null
+            NewsletterConsent(id = id, versionId = versionId)
+        }
+        newsletterCall(promise) {
+            val arr = JSONArray()
+            Newsletters.getInstance().subscribe(ids, email, accepted).forEach {
+                arr.put(JSONObject().put("id", it.id).put("status", it.status))
+            }
+            arr.toString()
+        }
+    }
+
+    /**
+     * A failure rejects with the code NEWSLETTER_ERROR, followed by `_<status>` when the server
+     * answered. The TS wrapper reads the status from the code.
+     */
+    private fun newsletterCall(promise: Promise, block: suspend () -> String) {
+        experiencesScope.launch {
+            try {
+                promise.resolve(block())
+            } catch (e: NewsletterException) {
+                promise.reject(e.status?.let { "NEWSLETTER_ERROR_$it" } ?: "NEWSLETTER_ERROR", e.message, e)
+            } catch (e: Exception) {
+                promise.reject("NEWSLETTER_ERROR", e.message, e)
+            }
+        }
+    }
+
+    private fun newsletterToJson(newsletter: Newsletter): JSONObject =
+        JSONObject()
+            .put("id", newsletter.id)
+            .put("name", newsletter.name)
+            .put("slug", newsletter.slug ?: JSONObject.NULL)
+            .put("description", newsletter.description ?: JSONObject.NULL)
+            .put("image", newsletter.image ?: JSONObject.NULL)
+            .put("tags", JSONArray(newsletter.tags))
+            .put("schedule", newsletter.schedule?.let { JSONObject.wrap(it) } ?: JSONObject.NULL)
+            .put("timezone", newsletter.timezone ?: JSONObject.NULL)
+            .put("brand", newsletter.brand ?: JSONObject.NULL)
+            .put("category", newsletter.category ?: JSONObject.NULL)
+            .put("subscribersOnly", newsletter.subscribersOnly)
+            .put("state", newsletter.state ?: JSONObject.NULL)
 
     // endregion
 

@@ -10,5 +10,6 @@ export type RootTabParamList = {
   Video: undefined;
   Experiences: undefined;
   CDP: undefined;
+  Newsletters: undefined;
   Settings: undefined;
 };
