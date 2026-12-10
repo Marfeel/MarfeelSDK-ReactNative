@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Cdp } from '../Cdp';
 import { CompassTracking } from '../CompassTracking';
+import { Newsletters } from '../Newsletters';
 
 const cdpNames = [
   'IdentityTypes',
@@ -49,7 +50,14 @@ const trackingNames = [
   'getSessionId',
 ];
 
+const newsletterNames = ['getNewsletters', 'getSampleEdition', 'subscribe'];
+
 describe('public surface is add-only', () => {
+  it('every name on Newsletters stays put', () => {
+    const missing = newsletterNames.filter((name) => !(name in Newsletters));
+    expect(missing).toEqual([]);
+  });
+
   it('every name on Cdp stays put', () => {
     const missing = cdpNames.filter((name) => !(name in Cdp));
     expect(missing).toEqual([]);

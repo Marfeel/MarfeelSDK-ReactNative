@@ -135,6 +135,13 @@ export interface NativeMarfeelSdkType {
   cdpGetMeter(name: string): Promise<string | null>;
   cdpListMeters(): Promise<string>;
   cdpIncrementMeter(name: string): Promise<string | null>;
+  newslettersGetNewsletters(): Promise<string>;
+  newslettersGetSampleEdition(id: string): Promise<string>;
+  newslettersSubscribe(
+    newsletterIds: string[],
+    email: string,
+    consents: { id: string; versionId: string }[]
+  ): Promise<string>;
 }
 
 export const NativeMarfeelSdk: NativeMarfeelSdkType = NativeModules.MarfeelSdk

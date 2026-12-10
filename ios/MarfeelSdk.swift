@@ -456,6 +456,67 @@ class MarfeelSdk: NSObject {
         }
     }
 
+    // MARK: - Newsletters
+
+    @objc func newslettersGetNewsletters(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        Newsletters.shared.getNewsletters { result in
+            Self.answerNewsletter(result, resolve, reject) { newsletters in
+                Self.jsonString(newsletters.map(Self.newsletterDict), fallback: "[]")
+            }
+        }
+    }
+
+    @objc func newslettersGetSampleEdition(_ id: String, resolver resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        Newsletters.shared.getSampleEdition(id: id) { result in
+            Self.answerNewsletter(result, resolve, reject) { $0 }
+        }
+    }
+
+    @objc func newslettersSubscribe(_ newsletterIds: [String], email: String, consents: [[String: Any]], resolver resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        let accepted: [NewsletterConsent] = consents.compactMap {
+            guard let id = $0["id"] as? String, let versionId = $0["versionId"] as? String else { return nil }
+            return NewsletterConsent(id: id, versionId: versionId)
+        }
+        Newsletters.shared.subscribe(newsletterIds: newsletterIds, email: email, consents: accepted) { result in
+            Self.answerNewsletter(result, resolve, reject) { results in
+                Self.jsonString(results.map { ["id": $0.id, "status": $0.status] }, fallback: "[]")
+            }
+        }
+    }
+
+    /// A failure rejects with the code NEWSLETTER_ERROR, followed by `_<status>` when the server
+    /// answered. The TS wrapper reads the status from the code.
+    private static func answerNewsletter<T>(
+        _ result: Result<T, NewsletterError>,
+        _ resolve: RCTPromiseResolveBlock,
+        _ reject: RCTPromiseRejectBlock,
+        _ encode: (T) -> String
+    ) {
+        switch result {
+        case .success(let value):
+            resolve(encode(value))
+        case .failure(let error):
+            reject(error.status.map { "NEWSLETTER_ERROR_\($0)" } ?? "NEWSLETTER_ERROR", error.message, error)
+        }
+    }
+
+    private static func newsletterDict(_ newsletter: Newsletter) -> [String: Any] {
+        return [
+            "id": newsletter.id,
+            "name": newsletter.name,
+            "slug": newsletter.slug ?? NSNull(),
+            "description": newsletter.description ?? NSNull(),
+            "image": newsletter.image ?? NSNull(),
+            "tags": newsletter.tags,
+            "schedule": newsletter.schedule ?? NSNull(),
+            "timezone": newsletter.timezone ?? NSNull(),
+            "brand": newsletter.brand ?? NSNull(),
+            "category": newsletter.category ?? NSNull(),
+            "subscribersOnly": newsletter.subscribersOnly,
+            "state": newsletter.state ?? NSNull(),
+        ]
+    }
+
     // MARK: - Cache
 
     private func cache(_ experiences: [Experience]) {
