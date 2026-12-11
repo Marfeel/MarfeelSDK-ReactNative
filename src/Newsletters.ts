@@ -25,20 +25,22 @@ export class NewsletterError extends Error {
 
 // Both bridges reject a newsletter failure with this code, followed by `_<status>` when the server
 // answered: NEWSLETTER_ERROR_404, or NEWSLETTER_ERROR for a timeout or a network error.
-const ERROR_CODE = 'NEWSLETTER_ERROR';
+const ERROR_CODE = /^NEWSLETTER_ERROR(?:_(\d+))?$/;
 
 function toNewsletterError(error: unknown): unknown {
   const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
+  const match = typeof code === 'string' ? ERROR_CODE.exec(code) : null;
 
-  if (typeof code !== 'string' || !code.startsWith(ERROR_CODE)) return error;
-
-  const status = Number.parseInt(code.slice(ERROR_CODE.length + 1), 10);
+  if (!match) return error;
 
   return new NewsletterError(
-    Number.isNaN(status) ? null : status,
+    match[1] ? Number(match[1]) : null,
     typeof message === 'string' ? message : ''
   );
 }
+
+const isSet = (value: unknown): value is string | number =>
+  (typeof value === 'string' && value !== '') || typeof value === 'number';
 
 async function call<T>(request: () => Promise<T>): Promise<T> {
   try {
@@ -90,9 +92,13 @@ export const Newsletters = {
   ): Promise<NewsletterSubscribeResult[]> {
     const json = await call(() =>
       NativeMarfeelSdk.newslettersSubscribe(
-        newsletterIds,
-        email,
-        consents.map(({ id, versionId }) => ({ id, versionId: String(versionId) }))
+        // The bridges take strings only. A consent with no id or version is left out,
+        // not sent with the text "undefined".
+        newsletterIds.map(String),
+        String(email),
+        consents
+          .filter(({ id, versionId }) => isSet(id) && isSet(versionId))
+          .map(({ id, versionId }) => ({ id: String(id), versionId: String(versionId) }))
       )
     );
     return JSON.parse(json) as NewsletterSubscribeResult[];
