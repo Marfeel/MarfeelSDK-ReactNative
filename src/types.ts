@@ -287,6 +287,7 @@ export interface FetchExperiencesOptions {
   url?: string;
 }
 
+/** The values that the server sends today. The native SDKs pass the string of the server through. */
 export type NewsletterState = 'subscribed' | 'not_subscribed';
 
 /** A newsletter that the site lists on its subscription page. */
@@ -317,6 +318,7 @@ export interface NewsletterConsent {
   versionId: string | number;
 }
 
+/** The values that the server sends today. The native SDKs pass the string of the server through. */
 export type NewsletterSubscribeStatus = 'accepted' | 'not_found';
 
 /** `accepted` does not confirm that the reader is subscribed: call `getNewsletters` again. */

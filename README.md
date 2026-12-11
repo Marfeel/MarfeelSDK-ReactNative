@@ -22,7 +22,21 @@ pod 'MarfeelSDK-iOS', :git => 'https://github.com/Marfeel/MarfeelSDK-iOS.git', :
 cd ios && pod install
 ```
 
-If your `Podfile.lock` has an earlier version, run `pod update MarfeelSDK-iOS`.
+If your `Podfile.lock` has an earlier version, run `pod update MarfeelSDK-iOS` in the `ios` folder. The tag must be the version of `MarfeelSDK-iOS` that the installed package needs: change it when you update the package.
+
+`MarfeelSDK-iOS` declares iOS 11.0, and Xcode versions that accept only 15.0 or later refuse to build it. If your build fails for that reason, raise the target of the pods in the `post_install` block of your `ios/Podfile` (add the inner loop to the block you already have):
+
+```ruby
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      if config.build_settings[IPHONEOS_DEPLOYMENT_TARGET].to_f < 15.0
+        config.build_settings[IPHONEOS_DEPLOYMENT_TARGET] = 15.0
+      end
+    end
+  end
+end
+```
 
 ### Android
 

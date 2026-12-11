@@ -104,6 +104,13 @@ describe('Newsletters', () => {
       expect(error).not.toBeInstanceOf(NewsletterError);
     });
 
+    it('does not change an error whose code only starts like ours', async () => {
+      const other = nativeError('NEWSLETTER_ERRORS_404', 'boom');
+      mockNativeModule.newslettersGetNewsletters.mockRejectedValueOnce(other);
+
+      expect(await Newsletters.getNewsletters().catch((e) => e)).toBe(other);
+    });
+
     it('does not change an error with no code', async () => {
       const other = new Error('linking');
       mockNativeModule.newslettersGetNewsletters.mockRejectedValueOnce(other);
@@ -174,6 +181,20 @@ describe('Newsletters', () => {
         ['daily'],
         'reader@example.com',
         [{ id: 'privacy-policy', versionId: '3' }]
+      );
+    });
+
+    it('leaves out a consent with no id or version', async () => {
+      await Newsletters.subscribe(['daily'], 'reader@example.com', [
+        { id: 'newsletter-terms', versionId: 'placement-1' },
+        { id: 'no-version' } as never,
+        { id: '', versionId: 'placement-2' },
+      ]);
+
+      expect(mockNativeModule.newslettersSubscribe).toHaveBeenCalledWith(
+        ['daily'],
+        'reader@example.com',
+        [{ id: 'newsletter-terms', versionId: 'placement-1' }]
       );
     });
 

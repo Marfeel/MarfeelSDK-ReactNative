@@ -6,6 +6,7 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.bridge.ReadableType
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.bridge.Arguments
 import com.marfeel.compass.cdp.Cdp
@@ -774,14 +775,17 @@ class MarfeelSdkModule(private val reactContext: ReactApplicationContext) :
 
     @ReactMethod
     fun newslettersSubscribe(newsletterIds: ReadableArray, email: String, consents: ReadableArray, promise: Promise) {
-        val ids = (0 until newsletterIds.size()).mapNotNull { if (newsletterIds.isNull(it)) null else newsletterIds.getString(it) }
-        val accepted = (0 until consents.size()).mapNotNull { index ->
-            val consent = if (consents.isNull(index)) null else consents.getMap(index)
-            val id = consent?.getString("id") ?: return@mapNotNull null
-            val versionId = consent.getString("versionId") ?: return@mapNotNull null
-            NewsletterConsent(id = id, versionId = versionId)
-        }
         newsletterCall(promise) {
+            // Inside the call, and by type: a value of another type is left out, as on iOS, and does not throw.
+            val ids = (0 until newsletterIds.size()).mapNotNull { index ->
+                if (newsletterIds.getType(index) == ReadableType.String) newsletterIds.getString(index) else null
+            }
+            val accepted = (0 until consents.size()).mapNotNull { index ->
+                val consent = if (consents.getType(index) == ReadableType.Map) consents.getMap(index) else null
+                val id = consent?.stringOrNull("id") ?: return@mapNotNull null
+                val versionId = consent.stringOrNull("versionId") ?: return@mapNotNull null
+                NewsletterConsent(id = id, versionId = versionId)
+            }
             val arr = JSONArray()
             Newsletters.getInstance().subscribe(ids, email, accepted).forEach {
                 arr.put(JSONObject().put("id", it.id).put("status", it.status))
@@ -801,10 +805,13 @@ class MarfeelSdkModule(private val reactContext: ReactApplicationContext) :
             } catch (e: NewsletterException) {
                 promise.reject(e.status?.let { "NEWSLETTER_ERROR_$it" } ?: "NEWSLETTER_ERROR", e.message, e)
             } catch (e: Exception) {
-                promise.reject("NEWSLETTER_ERROR", e.message, e)
+                promise.reject("NEWSLETTER_ERROR", e.message ?: e.javaClass.simpleName, e)
             }
         }
     }
+
+    private fun ReadableMap.stringOrNull(key: String): String? =
+        if (hasKey(key) && getType(key) == ReadableType.String) getString(key) else null
 
     private fun newsletterToJson(newsletter: Newsletter): JSONObject =
         JSONObject()
