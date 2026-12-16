@@ -40,7 +40,19 @@ end
 
 ### Android
 
-No additional setup required. Autolinking handles everything.
+Autolinking adds the package. Add the Marfeel Maven repository to your app, so Gradle can find the native SDK. In `android/build.gradle`:
+
+```gradle
+allprojects {
+    repositories {
+        maven { url "https://maven.mrf.io/" }
+    }
+}
+```
+
+If your app declares its repositories in `android/settings.gradle` (`dependencyResolutionManagement`), add the same line there. In a Kotlin file (`.gradle.kts`), the line is `maven { url = uri("https://maven.mrf.io/") }`.
+
+If your app has `https://repositories.mrf.io/nexus/repository/mvn-marfeel-public/`, replace it with the URL above. The earlier repository will stop being public, and it does not have the version of the native SDK that this package needs.
 
 ## Usage
 
