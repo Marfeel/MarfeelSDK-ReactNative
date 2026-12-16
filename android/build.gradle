@@ -44,12 +44,12 @@ repositories {
     google()
     mavenCentral()
     maven {
-        url "https://repositories.mrf.io/nexus/repository/mvn-marfeel-public/"
+        url "https://maven.mrf.io/"
     }
 }
 
 dependencies {
     implementation "com.facebook.react:react-android:+"
     implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
-    implementation "com.marfeel.compass:views:1.20.0"
+    implementation "com.marfeel.compass:views:1.20.2"
 }

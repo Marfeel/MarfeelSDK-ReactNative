@@ -37,7 +37,7 @@ ios/ MarfeelSdk.swift + MarfeelSdk.m            ← iOS native module (Swift + O
 
 ### Native SDKs
 
-- **Android:** `com.marfeel.compass:views` (version pinned in `android/build.gradle`) from `https://repositories.mrf.io/nexus/repository/mvn-marfeel-public/`
+- **Android:** `com.marfeel.compass:views` (version pinned in `android/build.gradle`) from `https://maven.mrf.io/`
   - Import model classes from `com.marfeel.compass.core.model.compass.*` and `com.marfeel.compass.core.model.multimedia.*`
   - All `@ReactMethod` calls must be dispatched to the main thread via `Handler(Looper.getMainLooper()).post {}` because the Compass SDK uses `LifecycleRegistry`
 - **iOS:** `MarfeelSDK-iOS ~> 2.20.0` via CocoaPods. The trunk has no version after 2.19.1, so an app (and `example/ios/Podfile`) must add `pod 'MarfeelSDK-iOS', :git => ..., :tag => '2.20.0'` for the dependency to resolve
