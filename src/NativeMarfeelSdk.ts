@@ -7,11 +7,7 @@ const LINKING_ERROR =
   '- You are not using Expo Go\n';
 
 export interface NativeMarfeelSdkType {
-  initialize(
-    accountId: string,
-    pageTechnology: number | null,
-    enableCdp: boolean
-  ): void;
+  initialize(accountId: string, pageTechnology: number | null): void;
   trackNewPage(url: string, rs: string | null): void;
   trackScreen(screen: string, rs: string | null): void;
   updateScrollPercentage(percentage: number): void;

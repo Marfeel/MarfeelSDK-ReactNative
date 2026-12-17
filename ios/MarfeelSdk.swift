@@ -11,12 +11,12 @@ class MarfeelSdk: NSObject {
         attributes: .concurrent
     )
 
-    @objc func initialize(_ accountId: String, pageTechnology: NSNumber?, enableCdp: Bool) {
+    @objc func initialize(_ accountId: String, pageTechnology: NSNumber?) {
         let accountIdInt = Int(accountId) ?? 0
         if let tech = pageTechnology?.intValue, tech > 0 {
-            CompassTracker.initialize(accountId: accountIdInt, pageTechnology: tech, enableCdp: enableCdp)
+            CompassTracker.initialize(accountId: accountIdInt, pageTechnology: tech)
         } else {
-            CompassTracker.initialize(accountId: accountIdInt, enableCdp: enableCdp)
+            CompassTracker.initialize(accountId: accountIdInt)
         }
     }
 

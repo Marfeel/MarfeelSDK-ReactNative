@@ -18,7 +18,7 @@ target 'MarfeelExample' do
   config = use_native_modules!
 
   # MarfeelSDK-iOS is not published to the CocoaPods trunk after 2.19.1: take it from its git tag.
-  pod 'MarfeelSDK-iOS', :git => 'https://github.com/Marfeel/MarfeelSDK-iOS.git', :tag => '2.20.0'
+  pod 'MarfeelSDK-iOS', :git => 'https://github.com/Marfeel/MarfeelSDK-iOS.git', :tag => '2.21.0'
 
   use_react_native!(
     :path => config[:reactNativePath],

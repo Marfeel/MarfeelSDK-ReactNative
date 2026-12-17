@@ -220,7 +220,7 @@ export function CdpScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.hint}>
-        CDP is enabled at init (enableCdp) with consent granted. Identity resolves
+        The CDP is on when it is enabled for the site in Marfeel and consent is granted. Identity resolves
         automatically — watch the network for /cdp/identity/resolve. Use the actions
         below to trigger link, segment, and meter requests.
       </Text>

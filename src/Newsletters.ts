@@ -62,8 +62,8 @@ export const Newsletters = {
   /**
    * The newsletters that the site lists on its subscription page.
    *
-   * Each one has a `state` only when the SDK already has the master id of the reader: it was
-   * initialized with `enableCdp: true`, the reader did not refuse consent, and a resolve ended.
+   * Each one has a `state` only when the SDK already has the master id of the reader: the CDP is
+   * enabled for the site, the reader did not refuse consent, and a resolve ended.
    * The call does not wait for it.
    */
   async getNewsletters(): Promise<Newsletter[]> {
