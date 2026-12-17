@@ -15,7 +15,7 @@ yarn add @marfeel/react-native-sdk
 The native iOS SDK is no longer published to the CocoaPods trunk (its last version there is 2.19.1). Add its git tag to the target of your app in `ios/Podfile`, so CocoaPods can install the version this package needs:
 
 ```ruby
-pod 'MarfeelSDK-iOS', :git => 'https://github.com/Marfeel/MarfeelSDK-iOS.git', :tag => '2.20.0'
+pod 'MarfeelSDK-iOS', :git => 'https://github.com/Marfeel/MarfeelSDK-iOS.git', :tag => '2.21.0'
 ```
 
 ```bash
@@ -69,11 +69,11 @@ useEffect(() => {
 }, []);
 ```
 
-To opt in to the CDP subsystem (see [CDP](#cdp)), pass `enableCdp`:
+The CDP subsystem (see [CDP](#cdp)) needs no option here: the SDK turns it on when CDP is enabled for the site in Marfeel.
 
-```typescript
-CompassTracking.initialize('YOUR_ACCOUNT_ID', undefined, { enableCdp: true });
-```
+#### Upgrading to 0.3.0
+
+The `enableCdp` option of `initialize` does not exist any more: delete it from your `initialize` call. This version requires the native Android SDK 1.21.0 and the native iOS SDK 2.21.0 (change the tag of `MarfeelSDK-iOS` in your `ios/Podfile`, see [iOS](#ios)).
 
 ### Page Tracking
 
@@ -200,10 +200,16 @@ The Customer Data Platform (CDP) assigns a stable visitor `masterId`, carries
 read-only RFV + cohorts, lets you push segments, and exposes server-authoritative
 meters (e.g. metered paywalls).
 
-The CDP is **opt-in** and gated behind two conditions: `enableCdp: true` at
-initialization **and** personalization consent (`CompassTracking.setConsent(true)`).
+The CDP is gated behind two conditions: CDP is enabled for the site in Marfeel
+**and** personalization consent (`CompassTracking.setConsent(true)`).
 Until both are satisfied, every call is inert and no network request is made.
 Identity resolution is automatic — there is no method to call for it.
+
+The SDK reads the site setting from Marfeel by itself; there is nothing to pass to
+`initialize`. On the first launch the CDP is off until the answer arrives, then it turns
+on in the same session. Later launches start from the stored answer. The SDK asks again
+at most every 30 minutes. When CDP is turned off for the site, that applies at the next
+app start.
 
 ```typescript
 import { Cdp, CdpIdentityTypes } from '@marfeel/react-native-sdk';
@@ -257,7 +263,7 @@ them anonymous. `hashEmail` / `hashPhone` normalise (`trim` + lower-case for ema
 #### Publisher consents
 
 Publisher consents (a privacy policy, a newsletter opt-in) are recorded in the CDP. They
-are gated only on `enableCdp`, **not** on `setConsent`: a visitor who declines tracking and
+are gated only on the CDP being enabled for the site, **not** on `setConsent`: a visitor who declines tracking and
 accepts the privacy policy has still accepted it.
 
 ```typescript
@@ -310,7 +316,7 @@ try {
 }
 ```
 
-- `state` is `subscribed` or `not_subscribed`. It is there only when the SDK already has the reader's Master ID: initialize with `enableCdp: true` and track a page or a screen first. The SDK does not wait for it.
+- `state` is `subscribed` or `not_subscribed`. It is there only when the SDK already has the reader's Master ID: CDP must be enabled for the site, and you must track a page or a screen first. The SDK does not wait for it.
 - `subscribersOnly` is display data only. `subscribe` does not check membership: for newsletters reserved to members, subscribe from your server.
 - `accepted` does not confirm that the reader is subscribed: call `getNewsletters` again.
 - Each call has a limit of 3 seconds. A failed call rejects with a `NewsletterError` that has the HTTP `status` (`400`, `403`, `404`, `429`, `503`) and a `message`. `status` is `null` for a timeout (message `timeout`), a network error, or an SDK that is not initialized.

@@ -8,10 +8,10 @@ PODS:
   - hermes-engine (0.14.0):
     - hermes-engine/Pre-built (= 0.14.0)
   - hermes-engine/Pre-built (0.14.0)
-  - marfeel-react-native-sdk (0.2.7):
-    - MarfeelSDK-iOS (~> 2.20.0)
+  - marfeel-react-native-sdk (0.3.0):
+    - MarfeelSDK-iOS (~> 2.21.0)
     - React-Core
-  - MarfeelSDK-iOS (2.20.0)
+  - MarfeelSDK-iOS (2.21.0)
   - RCT-Folly (2024.11.18.00):
     - boost
     - DoubleConversion
@@ -2611,7 +2611,7 @@ DEPENDENCIES:
   - glog (from `../node_modules/react-native/third-party-podspecs/glog.podspec`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - marfeel-react-native-sdk (from `../..`)
-  - MarfeelSDK-iOS (from `https://github.com/Marfeel/MarfeelSDK-iOS.git`, tag `2.20.0`)
+  - MarfeelSDK-iOS (from `https://github.com/Marfeel/MarfeelSDK-iOS.git`, tag `2.21.0`)
   - RCT-Folly (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCTDeprecation (from `../node_modules/react-native/ReactApple/Libraries/RCTFoundation/RCTDeprecation`)
   - RCTRequired (from `../node_modules/react-native/Libraries/Required`)
@@ -2711,7 +2711,7 @@ EXTERNAL SOURCES:
     :path: "../.."
   MarfeelSDK-iOS:
     :git: https://github.com/Marfeel/MarfeelSDK-iOS.git
-    :tag: 2.20.0
+    :tag: 2.21.0
   RCT-Folly:
     :podspec: "../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec"
   RCTDeprecation:
@@ -2860,7 +2860,7 @@ EXTERNAL SOURCES:
 CHECKOUT OPTIONS:
   MarfeelSDK-iOS:
     :git: https://github.com/Marfeel/MarfeelSDK-iOS.git
-    :tag: 2.20.0
+    :tag: 2.21.0
 
 SPEC CHECKSUMS:
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
@@ -2870,8 +2870,8 @@ SPEC CHECKSUMS:
   fmt: a40bb5bd0294ea969aaaba240a927bd33d878cdd
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
   hermes-engine: 8ca0f5bca0202e6202c5a04ff405926c7b007450
-  marfeel-react-native-sdk: d204d8e9d61ad14266e0ef7155b758a71d4067dc
-  MarfeelSDK-iOS: 1fbc10da89e93d96630dd0339c169a39ce04f03e
+  marfeel-react-native-sdk: 713f0cfd1362b5682c7465dc8d0a1e541ba995b2
+  MarfeelSDK-iOS: ad1d513753befd09e0f67b76fc6426486bb6803f
   RCT-Folly: 846fda9475e61ec7bcbf8a3fe81edfcaeb090669
   RCTDeprecation: a41bbdd9af30bf2e5715796b313e44ec43eefff1
   RCTRequired: 7be34aabb0b77c3cefe644528df0fa0afad4e4d0
@@ -2946,6 +2946,6 @@ SPEC CHECKSUMS:
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: 5456bb010373068fc92221140921b09d126b116e
 
-PODFILE CHECKSUM: 3e27807c8dcbd42c66d31b33f678d3ffa6a652f4
+PODFILE CHECKSUM: 32648ae3cd5eb17219bbed7a5df7d266b90240be
 
 COCOAPODS: 1.16.2

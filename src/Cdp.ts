@@ -34,8 +34,9 @@ const versionOrNull = (versionId: string | number | undefined): string | null =>
   hasVersion(versionId) ? String(versionId) : null;
 
 /**
- * Everything here is inert (`null` / `false` / empty answers, no network) unless the
- * SDK was initialized with `enableCdp: true`. Identity calls are additionally gated on
+ * Everything here is inert (`null` / `false` / empty answers, no network) unless the CDP
+ * is enabled for the site in Marfeel. The SDK reads that setting by itself: it is off until
+ * the first answer arrives. Identity calls are additionally gated on
  * personalization consent (`CompassTracking.setConsent`); the publisher-consent calls
  * (`trackConsent`, `getConsent`, `hasConsent`) deliberately are not.
  */

@@ -26,7 +26,7 @@ function HomeStackNavigator() {
 
 export default function App() {
   useEffect(() => {
-    CompassTracking.initialize('1659', 105, { enableCdp: true });
+    CompassTracking.initialize('1659', 105);
     CompassTracking.setConsent(true);
     CompassTracking.setLandingPage('http://dev.marfeel.co/');
     CompassTracking.trackScreen('home');

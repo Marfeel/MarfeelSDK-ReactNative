@@ -74,13 +74,13 @@ class MarfeelSdkModule(private val reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
-    fun initialize(accountId: String, pageTechnology: Int?, enableCdp: Boolean) {
+    fun initialize(accountId: String, pageTechnology: Int?) {
         runOnMainThread {
             val context = reactContext.applicationContext
             if (pageTechnology != null) {
-                CompassTracking.initialize(context, accountId, pageTechnology, enableCdp)
+                CompassTracking.initialize(context, accountId, pageTechnology)
             } else {
-                CompassTracking.initialize(context, accountId, enableCdp = enableCdp)
+                CompassTracking.initialize(context, accountId)
             }
         }
     }
